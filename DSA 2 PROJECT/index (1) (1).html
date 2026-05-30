@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TourPlan — Smart Travel & Itinerary Optimization</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <div class="logo" onclick="showPage('home')">TourPlan <sup>INDIA & BEYOND</sup></div>
+  <div class="nav-links">
+    <a id="nav-home" class="active" onclick="showPage('home')">Explore</a>
+    <a id="nav-destinations" onclick="showPage('destinations')">Destinations</a>
+    <a id="nav-routes" onclick="showPage('routes')">Route Planner</a>
+    <a id="nav-hotels" onclick="showPage('hotels')">Hotels</a>
+    <a id="nav-itinerary" onclick="showPage('itinerary')">Itinerary Builder</a>
+    <a id="nav-analytics" onclick="showPage('analytics')">Analytics</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-cta" onclick="openModal('loginModal')">Sign in</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     PAGE 1 — HOME
+══════════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-tag">Smart Travel Planning · DSA-Powered</div>
+      <h1>Where do you want<br>to <em>wander</em> next?</h1>
+      <p>From the backwaters of Kerala to the temples of Kyoto — plan your perfect trip with optimised routing, live pricing, and curated local experiences.</p>
+      <!-- Stat numbers updated to realistic counts (28 destinations, 12 countries) -->
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>28</strong><span>DESTINATIONS</span></div>
+        <div class="hero-stat"><strong>12</strong><span>COUNTRIES</span></div>
+        <div class="hero-stat"><strong>6</strong><span>DSA MODULES</span></div>
+        <div class="hero-stat"><strong>₹12K+</strong><span>SAVED ON AVG</span></div>
+      </div>
+    </div>
+    <div class="search-card">
+      <div class="search-tabs">
+        <button class="stab active">Destinations</button>
+        <button class="stab">Hotels</button>
+        <button class="stab">Flights</button>
+        <button class="stab">Packages</button>
+        <button class="stab">Activities</button>
+      </div>
+      <div class="search-row">
+        <div class="field">
+          <label>From</label>
+          <input id="homeFrom" type="text" placeholder="Mumbai, Delhi..." value="Hyderabad"/>
+        </div>
+        <div class="field">
+          <label>Destination</label>
+          <input id="homeDest" type="text" placeholder="Goa, Rajasthan, Bali..."/>
+        </div>
+        <div class="field">
+          <label>Dates</label>
+          <input id="homeDates" type="text" placeholder="Jun 12 — Jun 18"/>
+        </div>
+        <button class="search-btn" onclick="handleHomeSearch()">Search</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="weather-strip">
+      <span style="font-size:20px">☀</span>
+      <div><strong>Best time to travel now:</strong> Ladakh, Coorg, Manali, Switzerland — clear skies and mild weather this fortnight. Monsoon arrives in Kerala by June 1.</div>
+    </div>
+
+    <!-- Destination photo strip with real images (2–3 photos near destinations section) -->
+    <div class="dest-photo-strip">
+      <div class="dest-photo-item" onclick="openDestModal('Rajasthan')">
+        <img src="https://images.unsplash.com/photo-1599661046289-e31897846e41?w=600&auto=format&fit=crop&q=80"
+             alt="Rajasthan forts" loading="lazy"/>
+        <div class="photo-label">Rajasthan <span>Forts, Palaces & Desert Safaris</span></div>
+      </div>
+      <div class="dest-photo-item" onclick="openDestModal('Kerala')">
+        <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=400&auto=format&fit=crop&q=80"
+             alt="Kerala backwaters" loading="lazy"/>
+        <div class="photo-label">Kerala <span>Backwaters & Tea Estates</span></div>
+      </div>
+      <div class="dest-photo-item" onclick="openDestModal('Ladakh')">
+        <img src="https://images.unsplash.com/photo-1589556264800-08ae9e129a8e?w=400&auto=format&fit=crop&q=80"
+             alt="Ladakh mountains" loading="lazy"/>
+        <div class="photo-label">Ladakh <span>High-Altitude Lakes & Monasteries</span></div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>Trending Destinations</h2>
+      <!-- Updated: shows realistic count of 28 -->
+      <a class="see-all" onclick="showPage('destinations')">View all 28 →</a>
+    </div>
+
+    <div class="pills-row" id="homePills">
+      <div class="pill active" data-filter="all">All</div>
+      <div class="pill" data-filter="India">India</div>
+      <div class="pill" data-filter="South-East Asia">South-East Asia</div>
+      <div class="pill" data-filter="Europe">Europe</div>
+      <div class="pill" data-filter="Middle East">Middle East</div>
+      <div class="pill" data-filter="Americas">Americas</div>
+      <div class="pill" data-filter="Oceania">Oceania</div>
+    </div>
+
+    <!-- Destination cards — rendered by quickSort (M5) in app.js -->
+    <div class="dest-grid" id="homeTrendingGrid"></div>
+
+    <div class="section-head">
+      <h2>Featured Packages</h2>
+      <a class="see-all" onclick="showPage('destinations')">All packages →</a>
+    </div>
+
+    <div class="featured-row">
+      <div class="feat-big" onclick="openDestModal('Japan')">
+        <div class="feat-img bg-japan">
+          <div class="feat-overlay"></div>
+          <div>
+            <div class="feat-title">Japan — Cherry Blossom Trail</div>
+            <div class="feat-sub">Tokyo · Kyoto · Osaka · Nara</div>
+          </div>
+        </div>
+        <div class="feat-body">
+          <div class="feat-tags">
+            <span class="tag green">8 nights</span>
+            <span class="tag gold">Cultural</span>
+            <span class="tag coral">Foodie</span>
+            <span class="tag sky">UNESCO Sites</span>
+          </div>
+          <div class="feat-desc">Spring sakura season across Japan's most iconic cities. Includes shinkansen passes, ryokan stay in Kyoto, and a private tea ceremony experience. Dijkstra-optimised city-hopping route.</div>
+          <div class="feat-footer">
+            <div class="price-big">₹1,24,000 <span>/ person incl. flights</span></div>
+            <button class="book-btn">View Package</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-cards">
+        <div class="side-card" onclick="openDestModal('Bali')">
+          <div class="side-thumb bg-bali">
+            <span style="font-size:9px;background:rgba(0,0,0,.4);color:#fff;padding:2px 6px;border-radius:3px">Indonesia</span>
+          </div>
+          <div class="side-info">
+            <div class="side-name">Bali — Temples & Rice Terraces</div>
+            <div class="side-loc">Ubud · Seminyak · Uluwatu · 6 nights</div>
+            <div class="feat-tags" style="margin-top:4px"><span class="tag green">Nature</span><span class="tag gold">Wellness</span></div>
+            <div class="side-price">₹74,000 / person</div>
+          </div>
+        </div>
+        <div class="side-card" onclick="openDestModal('Dubai')">
+          <div class="side-thumb bg-dubai">
+            <span style="font-size:9px;background:rgba(0,0,0,.4);color:#fff;padding:2px 6px;border-radius:3px">UAE</span>
+          </div>
+          <div class="side-info">
+            <div class="side-name">Dubai — Luxury City Break</div>
+            <div class="side-loc">Downtown · Marina · Desert Safari · 4 nights</div>
+            <div class="feat-tags" style="margin-top:4px"><span class="tag gold">Luxury</span><span class="tag coral">Shopping</span></div>
+            <div class="side-price">₹89,000 / person</div>
+          </div>
+        </div>
+        <div class="side-card" onclick="openDestModal('Paris')">
+          <div class="side-thumb bg-paris">
+            <span style="font-size:9px;background:rgba(0,0,0,.4);color:#fff;padding:2px 6px;border-radius:3px">France</span>
+          </div>
+          <div class="side-info">
+            <div class="side-name">Paris — Romantic Getaway</div>
+            <div class="side-loc">Eiffel Tower · Loire Valley · 5 nights</div>
+            <div class="feat-tags" style="margin-top:4px"><span class="tag sky">Romance</span><span class="tag gold">Heritage</span></div>
+            <div class="side-price">₹1,08,000 / person</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY UPCOMING TRIPS — Empty state until user confirms a booking -->
+    <div class="trips-section">
+      <div class="section-head">
+        <h2>My Upcoming Trips</h2>
+        <a class="see-all" onclick="showPage('itinerary')">Plan a trip →</a>
+      </div>
+      <!-- Empty state: no trips shown until a booking is confirmed -->
+      <div class="trips-empty" id="upcomingTripsEmpty">
+        <div class="empty-icon">🗺️</div>
+        <h3>No upcoming trips yet</h3>
+        <p>Once you confirm a booking, your upcoming trips will appear here with live status, dates, and route details.</p>
+        <button class="start-btn" onclick="showPage('destinations')">Explore Destinations</button>
+      </div>
+      <!-- Trip rows rendered here after booking (hidden initially) -->
+      <div class="trip-list" id="upcomingTripsList" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 2 — DESTINATIONS
+══════════════════════════════════════ -->
+<div id="page-destinations" class="page">
+  <div class="page-header">
+    <h1>Explore Destinations</h1>
+    <!-- Realistic number: 28 curated destinations -->
+    <p>28 curated destinations — 18 across India and 10 around the world. Indexed via AVL Tree by Destination ID, sorted with Quick Sort by popularity.</p>
+  </div>
+  <div class="main" style="padding-top:20px">
+
+    <!-- Destination photo showcase — 3 images near the destinations listing -->
+    <div class="dest-photo-showcase">
+      <div class="photo-item" onclick="openDestModal('Goa')">
+        <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=500&auto=format&fit=crop&q=80"
+             alt="Goa beach" loading="lazy"/>
+        <div class="photo-caption">Goa — India's Beach Capital</div>
+      </div>
+      <div class="photo-item" onclick="openDestModal('Maldives')">
+        <img src="https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=400&auto=format&fit=crop&q=80"
+             alt="Maldives overwater bungalows" loading="lazy"/>
+        <div class="photo-caption">Maldives — Overwater Escapes</div>
+      </div>
+      <div class="photo-item" onclick="openDestModal('Japan')">
+        <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=400&auto=format&fit=crop&q=80"
+             alt="Japan cherry blossoms" loading="lazy"/>
+        <div class="photo-caption">Japan — Cherry Blossom Season</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center">
+      <div class="field" style="flex:1;min-width:160px">
+        <input id="destSearch" type="text" placeholder="Search destinations..."
+               oninput="filterDestinations()"
+               style="border:1px solid var(--border);border-radius:7px;padding:8px 12px;font-size:13px;font-family:'DM Sans',sans-serif;width:100%;outline:none"/>
+      </div>
+      <div class="field">
+        <!-- Sort dropdown — triggers respective DSA sorting algorithm -->
+        <select id="destSort" onchange="filterDestinations()">
+          <option value="popular">Sort: Most Popular (Quick Sort)</option>
+          <option value="price-asc">Price: Low to High (Merge Sort)</option>
+          <option value="price-desc">Price: High to Low (Merge Sort)</option>
+          <option value="rating">Highest Rated (Heap Sort)</option>
+          <option value="name">A–Z (BST Inorder / AVL)</option>
+        </select>
+      </div>
+    </div>
+    <div class="pills-row" id="destPills">
+      <div class="pill active" data-filter="all">All</div>
+      <div class="pill" data-filter="India">India</div>
+      <div class="pill" data-filter="South-East Asia">South-East Asia</div>
+      <div class="pill" data-filter="Europe">Europe</div>
+      <div class="pill" data-filter="Middle East">Middle East</div>
+      <div class="pill" data-filter="Americas">Americas</div>
+      <div class="pill" data-filter="Oceania">Oceania</div>
+    </div>
+    <!-- Grid injected by renderDestinations() in app.js -->
+    <div class="dest-page-grid" id="destPageGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 3 — ROUTE PLANNER
+══════════════════════════════════════ -->
+<div id="page-routes" class="page">
+  <div class="page-header">
+    <h1>Route Planner</h1>
+    <p>Compute optimal routes between cities using Dijkstra, Bellman-Ford, or Floyd-Warshall algorithms. Tourism graph with weighted edges (distance + cost).</p>
+  </div>
+  <div class="route-layout">
+    <div>
+      <div class="route-panel" style="margin-bottom:16px">
+        <h3>🗺 Build Your Route</h3>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5">Add cities in order. The algorithm will compute the optimal path through all stops.</p>
+        <ul class="route-city-list" id="routeCityList">
+          <li class="route-city-item" data-city="Hyderabad">
+            <div class="route-dot"></div>
+            <span>Hyderabad</span>
+            <button class="remove-city" onclick="removeRouteCity(this)">×</button>
+          </li>
+          <li class="route-city-item" data-city="Goa">
+            <div class="route-dot"></div>
+            <span>Goa</span>
+            <button class="remove-city" onclick="removeRouteCity(this)">×</button>
+          </li>
+        </ul>
+        <div class="route-add-row">
+          <select id="routeAddSelect"><!-- filled by JS --></select>
+          <button class="route-add-btn" onclick="addRouteCity()">+ Add</button>
+        </div>
+        <div class="algo-select">
+          <label>Algorithm (M4 – CO4)</label>
+          <select id="routeAlgo">
+            <option value="dijkstra">Dijkstra's Algorithm — Shortest Path</option>
+            <option value="bellman">Bellman-Ford — Handles Negative Weights</option>
+            <option value="floyd">Floyd-Warshall — All-Pairs Shortest Path</option>
+            <option value="mst">Prim's MST — Minimum Spanning Tourism Circuit</option>
+            <option value="bfs">BFS — Reachability Exploration</option>
+            <option value="dfs">DFS — Deep Connectivity Analysis</option>
+          </select>
+        </div>
+        <div class="algo-select">
+          <label>Transport Mode</label>
+          <select id="routeTransport">
+            <option value="flight">Flight</option>
+            <option value="train">Train</option>
+            <option value="road">Road / Self-Drive</option>
+            <option value="bus">Bus</option>
+          </select>
+        </div>
+        <button class="compute-btn" onclick="computeRoute()">Compute Optimal Route</button>
+      </div>
+
+      <div class="route-panel">
+        <h3>📊 DSA Info</h3>
+        <div id="dsaInfoBox" style="font-size:12px;color:var(--muted);line-height:1.7">
+          <strong style="color:var(--ink);font-size:13px">Dijkstra's Algorithm</strong><br>
+          Time: O((V+E) log V) using a min-heap (priority queue).<br>
+          Graph stored as adjacency list — each city is a node, routes are weighted edges (km / ₹ cost).<br>
+          BFS explores reachable cities layer by layer. DFS goes deep along one branch before backtracking.<br>
+          Floyd-Warshall computes all-pairs shortest paths in O(V³).
+        </div>
+      </div>
+    </div>
+
+    <div class="route-result-card">
+      <h3>Computed Route</h3>
+      <div class="route-map-placeholder" id="routeMapViz">
+        <div style="text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">🗺</div>
+          <div class="map-label">Add cities and click<br>"Compute Optimal Route"</div>
+        </div>
+      </div>
+      <div id="routePathDisplay" style="display:none">
+        <div class="route-path-nodes" id="routePathNodes"></div>
+        <div class="route-stats-row" id="routeStatsRow">
+          <div class="route-stat-box"><div class="val" id="routeDistance">—</div><div class="lbl">Total km</div></div>
+          <div class="route-stat-box"><div class="val" id="routeCost">—</div><div class="lbl">Est. Cost</div></div>
+          <div class="route-stat-box"><div class="val" id="routeTime">—</div><div class="lbl">Travel Time</div></div>
+        </div>
+        <div class="algo-note" id="routeAlgoNote">
+          <strong>Algorithm used: Dijkstra</strong>
+          Greedy approach — at each step picks the unvisited city with minimum distance. Uses a priority queue (min-heap). Guarantees shortest path for non-negative edge weights.
+        </div>
+      </div>
+      <div id="routeSegments" style="margin-top:14px;display:none">
+        <h4 style="font-size:13px;font-weight:500;margin-bottom:10px">Leg-by-Leg Breakdown</h4>
+        <div id="routeSegmentList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 4 — HOTEL SEARCH
+══════════════════════════════════════ -->
+<div id="page-hotels" class="page">
+  <div class="page-header">
+    <h1>Hotel Search</h1>
+    <p>Live hotel pricing with B+ Tree range queries on price. Hotels sorted using Merge Sort by rating and Heap Sort for top picks.</p>
+  </div>
+  <div class="hotel-layout">
+    <div class="filter-panel">
+      <h3>Filters</h3>
+      <div class="filter-group">
+        <label>Destination</label>
+        <select id="hotelCity" onchange="renderHotels()"><!-- filled by JS --></select>
+      </div>
+      <div class="filter-group">
+        <label>Check-in / Check-out</label>
+        <input type="date" id="hotelCheckin"
+               style="width:100%;border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-size:13px;font-family:'DM Sans',sans-serif;margin-bottom:6px;outline:none"/>
+        <input type="date" id="hotelCheckout"
+               style="width:100%;border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none"/>
+      </div>
+      <div class="filter-group">
+        <!-- B+ Tree range query on max price — M2 -->
+        <label>Max Price / Night — B+ Tree Range Query</label>
+        <input type="range" id="priceRange" min="500" max="25000" value="12000" step="500"
+               oninput="updatePriceLabel();renderHotels()"/>
+        <div class="price-range-labels"><span>₹500</span><span id="priceLabel">₹12,000</span><span>₹25,000</span></div>
+      </div>
+      <div class="filter-group">
+        <label>Star Rating</label>
+        <div class="star-filter" id="starFilter">
+          <button class="star-btn" data-star="1" onclick="toggleStar(this)">1★</button>
+          <button class="star-btn active" data-star="3" onclick="toggleStar(this)">3★</button>
+          <button class="star-btn active" data-star="4" onclick="toggleStar(this)">4★</button>
+          <button class="star-btn active" data-star="5" onclick="toggleStar(this)">5★</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select id="hotelSort" onchange="renderHotels()">
+          <option value="rating">Rating (Merge Sort)</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="name">Name (A–Z / BST)</option>
+        </select>
+      </div>
+      <button class="apply-filters-btn" onclick="renderHotels()">Apply Filters</button>
+
+      <div style="margin-top:14px;background:var(--sky-light);border-radius:8px;padding:12px;font-size:11px;color:var(--sky);line-height:1.6">
+        <strong style="display:block;font-size:12px;margin-bottom:3px">DSA: B+ Tree Range Query (M2)</strong>
+        Hotels indexed in a B+ Tree by nightly price. Range query retrieves all matching hotels in O(log n + k) time where k is the result count. Leaf nodes linked for sequential scan.
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div id="hotelResultCount" style="font-size:13px;color:var(--muted)">Loading hotels...</div>
+      </div>
+      <!-- Hotel cards rendered by renderHotels() in app.js -->
+      <div class="hotel-list" id="hotelList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 5 — ITINERARY BUILDER
+══════════════════════════════════════ -->
+<div id="page-itinerary" class="page">
+  <div class="page-header">
+    <h1>Itinerary Builder</h1>
+    <p>Activity Selection (Greedy) schedules non-overlapping activities. 0/1 Knapsack optimises your budget allocation. Topological Sort orders by dependency.</p>
+  </div>
+  <div class="itinerary-layout">
+    <div>
+      <div class="activity-pool">
+        <h3>Activity Pool</h3>
+        <p>Click to select activities for your trip. The system will auto-schedule them using the Activity Selection greedy algorithm (M6).</p>
+        <div class="field" style="margin-bottom:12px">
+          <label>Destination</label>
+          <select id="itinCity" onchange="loadActivities()">
+            <option>Goa</option>
+            <option>Rajasthan</option>
+            <option>Kerala</option>
+            <option>Ladakh</option>
+            <option>Agra</option>
+            <option>Manali</option>
+            <option>Varanasi</option>
+            <option>Ooty</option>
+            <option>Pondicherry</option>
+            <option>Andaman</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label>Number of Days</label>
+          <select id="itinDays">
+            <option value="2">2 days</option>
+            <option value="3" selected>3 days</option>
+            <option value="5">5 days</option>
+            <option value="7">7 days</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <!-- 0/1 Knapsack budget input — M6 -->
+          <label>Total Budget (₹) — 0/1 Knapsack</label>
+          <input class="budget-input" type="number" id="itinBudget" value="15000" min="1000" step="1000" placeholder="e.g. 15000"/>
+        </div>
+        <!-- Activity items injected by loadActivities() in app.js -->
+        <div id="activityPool"></div>
+        <button class="build-btn" onclick="buildItinerary()">⚡ Build Optimal Itinerary</button>
+      </div>
+    </div>
+
+    <div class="itinerary-days" id="itineraryResult">
+      <h3>Your Optimised Itinerary</h3>
+      <div id="itineraryPlaceholder" style="text-align:center;padding:40px 20px;color:var(--muted)">
+        <div style="font-size:36px;margin-bottom:12px">📋</div>
+        <div style="font-size:14px;font-weight:500;margin-bottom:6px">Select activities and click Build</div>
+        <div style="font-size:12px;line-height:1.6">The Activity Selection greedy algorithm will schedule your chosen activities with no time conflicts. 0/1 Knapsack ensures total cost stays within budget.</div>
+      </div>
+      <div id="itineraryDays" style="display:none"></div>
+      <div id="itinerarySummary" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 6 — ANALYTICS
+══════════════════════════════════════ -->
+<div id="page-analytics" class="page">
+  <div class="page-header">
+    <h1>Tourism Analytics</h1>
+    <p>Segment Trees for seasonal range queries · Fenwick Trees for cumulative visitor stats · LIS for trend analysis · Quick Sort for destination ranking</p>
+  </div>
+  <div class="analytics-layout">
+    <!-- KPI cards (realistic numbers for 28 destinations) -->
+    <div class="analytics-grid">
+      <div class="analytics-card">
+        <h4>Total Trips Planned</h4>
+        <div class="big-num">1,284</div>
+        <div class="big-num-sub"><span class="trend-up">↑ 18.4%</span> vs last month</div>
+      </div>
+      <div class="analytics-card">
+        <h4>Avg Trip Value</h4>
+        <div class="big-num">₹42,300</div>
+        <div class="big-num-sub"><span class="trend-up">↑ 7.2%</span> this quarter</div>
+      </div>
+      <div class="analytics-card">
+        <h4>Hotels Booked</h4>
+        <div class="big-num">321</div>
+        <div class="big-num-sub"><span class="trend-dn">↓ 2.1%</span> early check</div>
+      </div>
+    </div>
+
+    <!-- Monthly visitor trend — Segment Tree (M2) -->
+    <div class="analytics-wide">
+      <h3>Monthly Visitor Trends — Segment Tree Range Query (M2 – CO2)</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Peak season detection via range-max query on Segment Tree. Golden months highlighted.</p>
+      <div class="sparkline-row" id="sparklineRow"><!-- injected by renderAnalytics() --></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px">
+      <div class="analytics-card">
+        <!-- Quick Sort (M5) for destination ranking -->
+        <h4>Top Destinations — Quick Sort (M5)</h4>
+        <div class="bar-chart" id="topDestChart"><!-- injected --></div>
+      </div>
+      <div class="analytics-card">
+        <!-- Heap Sort (M5) for category revenue -->
+        <h4>Revenue by Category — Heap Sort (M5)</h4>
+        <div class="bar-chart" id="revCatChart"><!-- injected --></div>
+      </div>
+    </div>
+
+    <!-- Rankings table — AVL Tree inorder (M1) -->
+    <div class="analytics-wide">
+      <h3>Destination Rankings — AVL Tree Index (M1 – CO1)</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Destinations indexed in an AVL Tree by DestinationID. Inorder traversal gives sorted ranking. Rotations keep O(log n) search height.</p>
+      <table class="top-dest-table" id="destinationRankTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Destination</th>
+            <th>Country</th>
+            <th>Visitors (Lakhs)</th>
+            <th>Avg Stay (days)</th>
+            <th>Revenue (Cr ₹)</th>
+            <th>Growth</th>
+          </tr>
+        </thead>
+        <tbody id="rankTableBody"><!-- injected by renderAnalytics() --></tbody>
+      </table>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="analytics-card">
+        <!-- Segment Tree (M2) for seasonal best-month query -->
+        <h4>Best Season to Visit — Segment Tree</h4>
+        <div id="seasonSelect" style="margin-bottom:10px">
+          <select id="seasonDest" onchange="updateSeasonChart()"
+                  style="width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none">
+            <option>Rajasthan</option>
+            <option>Kerala</option>
+            <option>Ladakh</option>
+            <option>Goa</option>
+            <option>Manali</option>
+            <option>Andaman</option>
+          </select>
+        </div>
+        <div id="seasonChartBars"><!-- injected --></div>
+        <div id="bestSeasonNote" style="font-size:11px;color:var(--green);margin-top:8px;font-weight:500"></div>
+      </div>
+      <div class="analytics-card">
+        <!-- LIS (M6) for tourism growth trend analysis -->
+        <h4>Tourism Growth — LIS Trend (M6 – CO6)</h4>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5">Longest Increasing Subsequence detects genuine growth years, filtering out anomalies.</p>
+        <div id="lisTrend"><!-- injected --></div>
+        <div style="font-size:11px;color:var(--green);margin-top:8px;font-weight:500" id="lisNote"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── DESTINATION DETAIL MODAL ── -->
+<div class="modal-overlay" id="destModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('destModal')">×</button>
+    <h2 id="modalDestName">Rajasthan</h2>
+    <p id="modalDestDesc">Explore the land of kings.</p>
+    <div class="modal-detail-grid" id="modalDetailGrid"></div>
+    <div class="feat-tags" id="modalTags" style="margin-bottom:16px"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('destModal')">Close</button>
+      <button class="btn-primary" onclick="addToTrip()">Add to Wishlist</button>
+      <button class="btn-primary" style="background:var(--sky)" onclick="openHotelsForDest()">Find Hotels</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── LOGIN MODAL ── -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal" style="max-width:400px">
+    <button class="modal-close" onclick="closeModal('loginModal')">×</button>
+    <h2>Sign in to TourPlan</h2>
+    <p>Access saved trips, booking history, and personalised recommendations.</p>
+    <div class="field" style="margin-bottom:10px">
+      <label>Email</label>
+      <input type="email" placeholder="you@email.com"
+             style="width:100%;border:1px solid var(--border);border-radius:7px;padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none"/>
+    </div>
+    <div class="field" style="margin-bottom:16px">
+      <label>Password</label>
+      <input type="password" placeholder="••••••••"
+             style="width:100%;border:1px solid var(--border);border-radius:7px;padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('loginModal')">Cancel</button>
+      <button class="btn-primary" onclick="fakeLogin()">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
